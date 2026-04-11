@@ -55,11 +55,11 @@ GS k [type] [data] NUL  ← Print barcode
 
 ### QR Code Block
 ```
-GS ( k fn=49: Set QR model (model 2 typical)
-GS ( k fn=50: Set module size (dot width)
-GS ( k fn=51: Set error correction level
-GS ( k fn=80: Store QR data (compute pL/pH from payload length + 3)
-GS ( k fn=81: Print QR code
+GS ( k cn=49 fn=65: Set QR model (model 2 typical)
+GS ( k cn=49 fn=67: Set module size (dot width)
+GS ( k cn=49 fn=69: Set error correction level
+GS ( k cn=49 fn=80: Store QR data (compute pL/pH from payload length + 3)
+GS ( k cn=49 fn=81: Print QR code
 ```
 
 ### Logo Print (NV Image)
@@ -84,7 +84,7 @@ DLE DC4 n m t   ← Real-time pulse (fires immediately, bypasses buffer)
 | Enter / Exit | Default; `ESC S` re-enters | `ESC L` to enter, `FF` to print+exit, `ESC S` to abort |
 | Positioning | `ESC $` (abs), `ESC \` (rel), `ESC a` (justify) | `GS $` (abs secondary axis), `GS \` (rel secondary axis) |
 | Motion axis | Always horizontal = paper width | Depends on `ESC T` orientation |
-| Images | `ESC *`, `GS *`, `GS /`, `FS p` | `GS v S` only; `FS p/q` not available |
+| Images | `ESC *`, `GS *`, `GS /`, `FS p` | `GS v 0` only; `FS p/q` not available |
 | Justification | Live | `ESC a` buffers flag only; does not apply |
 
 ---
@@ -105,7 +105,9 @@ Look up a command here, then read the reference file for full byte sequences and
 | ESC FF | `1B 0C` | Print page-mode buffer without exiting page mode |
 | ESC L | `1B 4C` | Enter page mode |
 | ESC S | `1B 53` | Exit page mode, discard page buffer |
-| GS V | `1D 56 m [n]` | Cut paper (partial cut; no full cut on this device) |
+| ESC i | `1B 69` | Full paper cut *(requires auto cutter)* |
+| ESC m | `1B 6D` | Partial paper cut *(requires auto cutter)* |
+| GS V | `1D 56 m [n]` | Buffered cut with optional pre-feed (partial cut only via GS V) |
 | GS : | `1D 3A` | Start/end macro definition *(confirm hardware support)* |
 | GS ^ | `1D 5E r t m` | Execute macro r times *(confirm hardware support)* |
 
@@ -168,8 +170,7 @@ Look up a command here, then read the reference file for full byte sequences and
 | ESC * | `1B 2A m nL nH d…` | Inline column-format bit image |
 | GS * | `1D 2A x y d…` | Define downloaded (RAM) bit image |
 | GS / | `1D 2F m` | Print downloaded (RAM) bit image |
-| GS v S | `1D 76 30 m dxL dxH dyL dyH d…` | Raster-format image (standard mode only) |
-| GS ( L | `1D 28 4C …` | Extended graphics / raster image command family |
+| GS v 0 | `1D 76 30 m dxL dxH dyL dyH d…` | Raster-format image (standard mode only) |
 | FS p | `1C 70 n m` | Print NV bit image from slot n |
 | FS q | `1C 71 n …` | Define NV bit image batch (≤10 writes/day) |
 
@@ -182,13 +183,13 @@ Look up a command here, then read the reference file for full byte sequences and
 | GS h | `1D 68 n` | Barcode height in dots |
 | GS w | `1D 77 n` | Barcode module width |
 | GS x | *(not in PDF)* | Barcode horizontal size *(device docs required)* |
-| GS ( k fn=49 | `1D 28 6B … 31 31` | QR: select model |
-| GS ( k fn=50 | `1D 28 6B … 31 32` | QR: set module size |
-| GS ( k fn=51 | `1D 28 6B … 31 33` | QR: set error correction level |
-| GS ( k fn=80 | `1D 28 6B pL pH 31 50 …` | QR: store data |
-| GS ( k fn=81 | `1D 28 6B 03 00 31 51 30` | QR: print stored symbol |
-| GS ( k fn=65–69 | `1D 28 6B … 30 4x` | PDF417: columns / rows / module size / error correction |
-| GS ( k fn=80/81 | `1D 28 6B … 30 50/51` | PDF417: store data / print |
+| GS ( k cn=49 fn=65 | `1D 28 6B … 31 41` | QR: select model |
+| GS ( k cn=49 fn=67 | `1D 28 6B … 31 43` | QR: set module size |
+| GS ( k cn=49 fn=69 | `1D 28 6B … 31 45` | QR: set error correction level |
+| GS ( k cn=49 fn=80 | `1D 28 6B pL pH 31 50 30 d…` | QR: store data |
+| GS ( k cn=49 fn=81 | `1D 28 6B 03 00 31 51 30` | QR: print stored symbol |
+| GS ( k cn=48 fn=65–69 | `1D 28 6B … 30 41–45` | PDF417: columns / rows / module width / module height / error correction |
+| GS ( k cn=48 fn=80/81 | `1D 28 6B … 30 50/51` | PDF417: store data / print |
 
 ---
 
@@ -201,7 +202,7 @@ Look up a command here, then read the reference file for full byte sequences and
 - **Page mode commands that silently buffer**: ESC a, ESC V, GS L, GS W in page mode only update flags — they don't execute.
 - **NV image write limit**: FS q rewrites NV flash. Limit writes to ≤10/day to avoid wear.
 - **Real-time vs buffered commands**: DLE-family commands (DLE EOT, DLE ENQ, DLE DC4) bypass the print buffer and execute immediately. All ESC/GS commands are buffered.
-- **GS V only partial-cuts**: This printer family does not support full cut via GS V. Use m=1 or m=49 for partial cut only.
+- **GS V only partial-cuts**: GS V does not support full cut on this printer family. Use m=1 or m=49 for partial cut. For full cut use ESC i (`1B 69`); for a simpler partial cut use ESC m (`1B 6D`). Both require an auto cutter.
 
 ---
 
@@ -211,9 +212,9 @@ Read the relevant file for full JSON command objects with byte sequences, parame
 
 | File | Contents |
 |---|---|
-| `references/01-control-flow.md` | HT, LF, CR, FF, CAN, ESC @, ESC FF, ESC L, ESC S, GS V, GS :, GS ^ |
+| `references/01-control-flow.md` | HT, LF, CR, FF, CAN, ESC @, ESC FF, ESC L, ESC S, ESC i, ESC m, GS V, GS :, GS ^ |
 | `references/02-text-formatting.md` | ESC !, ESC E, ESC G, ESC M, ESC -, ESC SP, ESC t, ESC R, ESC V, ESC {, GS !, GS B, ESC %, ESC &, ESC ? |
 | `references/03-positioning-layout.md` | ESC 2, ESC 3, ESC D, ESC $, ESC \, ESC a, ESC J, ESC d, ESC T, ESC W, GS $, GS \, GS L, GS W, GS P |
 | `references/04-hardware-status.md` | DLE EOT, DLE ENQ, DLE DC4, ESC =, ESC p, ESC c 3, ESC c 4, ESC c 5, GS a, GS r, GS I |
-| `references/05-images-graphics.md` | ESC *, GS *, GS /, GS v S, GS ( L, FS p, FS q |
+| `references/05-images-graphics.md` | ESC *, GS *, GS /, GS v 0, FS p, FS q |
 | `references/06-barcodes-2d.md` | GS k, GS H, GS f, GS h, GS w, all GS ( k QR and PDF417 subcommands |
