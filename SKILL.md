@@ -1,16 +1,15 @@
 ---
-name: escpos
+name: escpos-skill
 description: >
-  Use this skill whenever the user needs to generate, debug, or reason about ESC/POS printer
-  command streams. Triggers include: thermal receipt printers, POS printers, ESC/POS commands,
-  byte sequences for printing, barcode printing, QR code printing, cash drawer control, paper
-  cutting, receipt layout, label printing, page mode, NV images, or any mention of printer
-  commands like LF, GS V, GS k, DLE EOT, or similar. Use this skill even when the user asks
-  general questions like "how do I center text on a receipt" or "how do I print a logo" —
-  if it involves a thermal printer, always consult this skill first.
+  A comprehensive skill for generating, debugging, and reasoning about ESC/POS thermal receipt
+  printer command streams. Covers 79 commands with exact hex byte sequences including text
+  formatting, barcodes (UPC/EAN/CODE128), QR codes, PDF417, raster images, NV graphics,
+  cash drawer control, paper cutting, page mode layout, and real-time hardware status queries.
 ---
 
 # ESC/POS Printer Skill
+
+> **When to activate**: Use this skill whenever the user needs to generate, debug, or reason about ESC/POS printer command streams. Triggers include: thermal receipt printers, POS printers, ESC/POS commands, byte sequences for printing, barcode printing, QR code printing, cash drawer control, paper cutting, receipt layout, label printing, page mode, NV images, or any mention of printer commands like LF, GS V, GS k, DLE EOT, or similar. Use this skill even when the user asks general questions like "how do I center text on a receipt" or "how do I print a logo" -- if it involves a thermal printer, always consult this skill first.
 
 A structured reference for generating correct ESC/POS command streams for thermal receipt and label printers. All command data is sourced from the canonical ESC/POS command PDF.
 
