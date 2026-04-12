@@ -17,14 +17,14 @@ Gives your AI agent deep knowledge of the ESC/POS protocol, including:
 
 | Agent | Command |
 |---|---|
-| Claude Code | `npx skills add Noobery/escpos-skill -a claude-code` |
-| Cursor | `npx skills add Noobery/escpos-skill -a cursor` |
-| Windsurf | `npx skills add Noobery/escpos-skill -a windsurf` |
-| Copilot | `npx skills add Noobery/escpos-skill -a github-copilot` |
-| Cline | `npx skills add Noobery/escpos-skill -a cline` |
-| Codex | `npx skills add Noobery/escpos-skill -a codex` |
-| Gemini CLI | `npx skills add Noobery/escpos-skill -a gemini-cli` |
-| Any agent | `npx skills add Noobery/escpos-skill` |
+| Claude Code | `npx skills add Lordgrimz/escpos-skill -a claude-code` |
+| Cursor | `npx skills add Lordgrimz/escpos-skill -a cursor` |
+| Windsurf | `npx skills add Lordgrimz/escpos-skill -a windsurf` |
+| Copilot | `npx skills add Lordgrimz/escpos-skill -a github-copilot` |
+| Cline | `npx skills add Lordgrimz/escpos-skill -a cline` |
+| Codex | `npx skills add Lordgrimz/escpos-skill -a codex` |
+| Gemini CLI | `npx skills add Lordgrimz/escpos-skill -a gemini-cli` |
+| Any agent | `npx skills add Lordgrimz/escpos-skill` |
 
 
 ## Repo Structure
