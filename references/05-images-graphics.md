@@ -2,7 +2,7 @@
 
 Commands for printing inline bit images, downloaded RAM images, raster images, and NV (non-volatile) stored images.
 
-> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. Paper-tested results in `SKILL.md` win over this file.
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. For the 80-V-LL / VOZY G80 only, section 2 of `SKILL.md` wins over this file.
 
 ---
 
@@ -41,7 +41,7 @@ Commands for printing inline bit images, downloaded RAM images, raster images, a
       "logic_mapping": "Bit-image payload bytes. Set bit = 1 to print a dot, 0 to leave blank. If more data is sent than fits the requested width, excess data is ignored."
     }
   ],
-  "context_rules": "Universal bit-image command. Densities above are for 180 dpi printers; a 203 dpi printer prints 203 and 101.5 dpi. If m is invalid, nL and following data are treated as normal data. After printing, the printer returns to normal data processing. This command is not affected by emphasized, double-strike, underline, character size, or white/black reverse modes; upside-down mode still applies. If GS L and GS W define too narrow a print area, the printer extends the area to the right first and then reduces the left margin if needed.",
+  "context_rules": "Universal bit-image command. Densities above are for 180 dpi printers; a 203 dpi printer prints 203 and 101.5 dpi, and 67.7 dpi vertically for m = 0 and 1. If m is invalid, nL and following data are treated as normal data. After printing, the printer returns to normal data processing. This command is not affected by emphasized, double-strike, underline, character size, or white/black reverse modes; upside-down mode still applies. If GS L and GS W define too narrow a print area, the printer extends the area to the right first and then reduces the left margin if needed.",
   "agent_instructions": "Use this for classic ESC/POS column-format bit images. Compute the width bytes, choose the density mode explicitly, and send exactly the payload length that mode requires."
 }
 ```

@@ -2,7 +2,7 @@
 
 Commands for 1D barcodes and 2D symbols (QR Code, PDF417).
 
-> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. Paper-tested results in `SKILL.md` win over this file.
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. For the 80-V-LL / VOZY G80 only, section 2 of `SKILL.md` wins over this file.
 
 ---
 
@@ -54,7 +54,7 @@ Commands for 1D barcodes and 2D symbols (QR Code, PDF417).
       "range": "n = 0, 1, 48, or 49",
       "logic_mapping": {
         "0_or_48": "HRI Font A (12 x 24)",
-        "1_or_49": "HRI Font B (9 x 24; 9 x 17 on the POS-80)"
+        "1_or_49": "HRI Font B (9 x 24; 9 x 17 on the 80-V-LL)"
       }
     }
   ],
@@ -152,7 +152,7 @@ Commands for 1D barcodes and 2D symbols (QR Code, PDF417).
       "logic_mapping": "UPC-A/UPC-E require 11-12 digits, EAN13 12-13, EAN8 7-8, CODE39 1-255 allowed characters, ITF even-count digits, CODABAR allowed digits and A-D plus symbols, CODE93 1-255 bytes 0-127, CODE128 2-255 bytes 0-127. For CODE128, the data must start with a code-set selector {A, {B, or {C; special sequences are {S SHIFT, {1 FNC1, {2 FNC2, {3 FNC3, {4 FNC4, and {{ for a literal brace."
     }
   ],
-  "context_rules": "Universal barcode command with strong symbology-specific validation. In standard mode the print buffer must be empty, so send LF after any text; otherwise the barcode data prints as text. If a data byte is out of range or the barcode is too wide, the printer only feeds paper. CODE128 data without a leading {A, {B or {C, or with an unknown { pair, prints as ordinary text. After successful printing the print position returns to the beginning of the line. In page mode, barcode data is buffered rather than printed immediately. This command is not affected by normal text print modes except upside-down. Keep blank margin on both left and right sides of the barcode.",
+  "context_rules": "Universal barcode command with strong symbology-specific validation. In standard mode the print buffer must be empty, so send LF after any text; otherwise the barcode data prints as text. If a data byte is out of range or the barcode is too wide, the printer only feeds paper. CODE128 data without a leading {A, {B or {C, with an unknown { pair, or with a character the chosen code set cannot hold, prints as ordinary text. After successful printing the print position returns to the beginning of the line. In page mode, barcode data is buffered rather than printed immediately. This command is not affected by normal text print modes except upside-down. Keep blank margin on both left and right sides of the barcode.",
   "agent_instructions": "Use this only after setting HRI placement, HRI font, barcode width, and barcode height if those matter. Validate the character set and length rules in host code before sending GS k so the printer does not drop the symbol or print its data as text."
 }
 ```
@@ -311,7 +311,7 @@ Commands for 1D barcodes and 2D symbols (QR Code, PDF417).
 
 ## PDF417
 
-> On the POS-80 these commands print a symbol that scans as question marks. Use a QR code there.
+> On the 80-V-LL / VOZY G80 these commands print a symbol that scans as question marks. Use a QR code there.
 
 > Workflow: set columns → set rows → set module width → set module height → set error correction → store data → print
 

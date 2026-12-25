@@ -2,7 +2,7 @@
 
 Commands that control the print buffer lifecycle, mode switches, and cutting.
 
-> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. Paper-tested results in `SKILL.md` win over this file.
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. For the 80-V-LL / VOZY G80 only, section 2 of `SKILL.md` wins over this file.
 
 ---
 
@@ -265,7 +265,7 @@ Commands that control the print buffer lifecycle, mode switches, and cutting.
     "decimal": [27, 105]
   },
   "parameters": [],
-  "context_rules": "Hardware-specific: works only when the auto cutter is installed, and takes no parameters. The source manual calls it a full cut; the POS-80 manual calls it a half cut, and on paper it is partial.",
+  "context_rules": "Hardware-specific: works only when the auto cutter is installed, and takes no parameters. The source manual calls it a full cut; the 80-V-LL's manual calls it a half cut, and on paper it is partial.",
   "agent_instructions": "Prefer GS V. Use ESC i when the target printer's own manual documents it, and take the cut type from that manual."
 }
 ```

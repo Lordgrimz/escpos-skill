@@ -2,7 +2,7 @@
 
 Commands that control print position, area, margins, justification, and line spacing.
 
-> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. Paper-tested results in `SKILL.md` win over this file.
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. For the 80-V-LL / VOZY G80 only, section 2 of `SKILL.md` wins over this file.
 
 ---
 
@@ -18,7 +18,7 @@ Commands that control print position, area, margins, justification, and line spa
     "decimal": [27, 50]
   },
   "parameters": [],
-  "context_rules": "Sets the printer's default line spacing: 4.23 mm (1/6 inch) in the source manual, 3.75 mm on the POS-80. The setting is maintained independently for standard mode and page mode.",
+  "context_rules": "Sets the printer's default line spacing: 4.23 mm (1/6 inch) in the source manual, 3.75 mm on the 80-V-LL. The setting is maintained independently for standard mode and page mode.",
   "agent_instructions": "Use this to restore the printer's default line spacing after custom spacing from ESC 3."
 }
 ```
@@ -42,7 +42,7 @@ Commands that control print position, area, margins, justification, and line spa
       "logic_mapping": "Line spacing = n x motion unit. In standard mode use the vertical motion unit from GS P. In page mode use the vertical unit when ESC T sets the start position to upper-left or lower-right, and the horizontal unit when ESC T sets it to upper-right or lower-left. Feed amounts above 1016 mm clamp to 1016 mm."
     }
   ],
-  "context_rules": "Standard, but the POS-80 ignores it for text (use ESC J there). The spacing value is maintained independently in standard and page modes. Changing GS P later does not retroactively change the current spacing value.",
+  "context_rules": "Standard, but the 80-V-LL ignores it for text (use ESC J there). The spacing value is maintained independently in standard and page modes. Changing GS P later does not retroactively change the current spacing value.",
   "agent_instructions": "Use this when you need a specific line pitch rather than the default. Set GS P first if your host logic depends on non-default motion units."
 }
 ```
@@ -356,10 +356,10 @@ Commands that control print position, area, margins, justification, and line spa
     {
       "variable": "y",
       "range": "0 <= y <= 255",
-      "logic_mapping": "Vertical motion unit = 1/y inch. y = 0 restores the printer's default: 360 in the source manual, different on other models (the POS-80 feeds 0.125 mm per unit)."
+      "logic_mapping": "Vertical motion unit = 1/y inch. y = 0 restores the printer's default: 360 in the source manual, different on other models (the 80-V-LL feeds 0.125 mm per unit)."
     }
   ],
-  "context_rules": "Scaling baseline for later positioning and feed commands. Some printers, the POS-80 included, do not document it. It does not retroactively alter previously stored values. In page mode, which axis a later command uses depends on the ESC T start corner. Results are truncated to the minimum mechanical pitch.",
+  "context_rules": "Scaling baseline for later positioning and feed commands. Some printers, the 80-V-LL included, do not document it. It does not retroactively alter previously stored values. In page mode, which axis a later command uses depends on the ESC T start corner. Results are truncated to the minimum mechanical pitch.",
   "agent_instructions": "Use this first when your host code wants to work in a motion-unit system other than the defaults. Compute all later n, nL/nH, and area values against the units set here."
 }
 ```

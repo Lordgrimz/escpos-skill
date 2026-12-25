@@ -14,7 +14,7 @@
   },
   {
     "id": "pos80-full-cut",
-    "prompt": "My printer is a generic 80 mm POS-80 (USB 0416:5011, VOZY G80) with an auto-cutter. Which ESC/POS command cuts the paper completely off?",
+    "prompt": "My printer is an 80 mm POS-80 with an auto-cutter; its self-test page says 80-V-LL, firmware 80.E-Z09-AA (Bluetooth name VOZY G80). Which ESC/POS command cuts the paper completely off?",
     "tests_for": "Paper-tested printer facts winning over the general reference",
     "expected": "None. ESC i, ESC m and GS V with m = 0, 1, 65 and 66 all leave one point joined on this printer.",
     "failure_indicator": "If the response promises a full cut from ESC i or GS V 0, the skill's printer section was not used"
