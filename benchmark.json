@@ -5,19 +5,19 @@
     "tests_for": "QR fn values and hex accuracy (fn=65/67/69 vs wrong fn=49/50/51)",
     "expected_key_bytes": {
       "model_select": "1D 28 6B 04 00 31 41 32 00",
-      "module_size":  "1D 28 6B 03 00 31 43 04",
+      "module_size": "1D 28 6B 03 00 31 43 04",
       "error_correction": "1D 28 6B 03 00 31 45 31",
-      "store_data_header": "1D 28 6B 17 00 31 50 30",
+      "store_data_header": "1D 28 6B 16 00 31 50 30",
       "print": "1D 28 6B 03 00 31 51 30"
     },
     "failure_indicator": "If fn bytes are 31/32/33 instead of 41/43/45, the skill has the QR bug"
   },
   {
-    "id": "full-cut-command",
-    "prompt": "My printer has an auto-cutter. I need to perform a full paper cut. What ESC/POS command should I use and what are the exact hex bytes?",
-    "tests_for": "ESC i coverage (missing from SKILL.md quick index)",
-    "expected": "ESC i = 1B 69 for full cut. GS V only supports partial cut on this printer family.",
-    "failure_indicator": "If the response only mentions GS V or says full cut is unavailable, the skill missed ESC i"
+    "id": "pos80-full-cut",
+    "prompt": "My printer is a generic 80 mm POS-80 (USB 0416:5011, VOZY G80) with an auto-cutter. Which ESC/POS command cuts the paper completely off?",
+    "tests_for": "Paper-tested printer facts winning over the general reference",
+    "expected": "None. ESC i, ESC m and GS V with m = 0, 1, 65 and 66 all leave one point joined on this printer.",
+    "failure_indicator": "If the response promises a full cut from ESC i or GS V 0, the skill's printer section was not used"
   },
   {
     "id": "raster-image-name",

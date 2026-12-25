@@ -2,6 +2,8 @@
 
 Commands that control character appearance, fonts, size, and code pages.
 
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. Paper-tested results in `SKILL.md` win over this file.
+
 ---
 
 ### ESC ! n
@@ -22,7 +24,7 @@ Commands that control character appearance, fonts, size, and code pages.
       "logic_mapping": {
         "bit_0": {
           "0": "Font A (12 x 24)",
-          "1": "Font B (9 x 24)"
+          "1": "Font B (9 x 24; 9 x 17 on the POS-80)"
         },
         "bits_1_2": "Undefined",
         "bit_3": {
@@ -178,7 +180,7 @@ Commands that control character appearance, fonts, size, and code pages.
       "range": "n = 0, 1, 48, or 49",
       "logic_mapping": {
         "0_or_48": "Font A (12 x 24)",
-        "1_or_49": "Font B (9 x 24)"
+        "1_or_49": "Font B (9 x 24; 9 x 17 on the POS-80)"
       }
     }
   ],
@@ -297,7 +299,7 @@ Commands that control character appearance, fonts, size, and code pages.
   "parameters": [
     {
       "variable": "n",
-      "range": "0 <= n <= 5, 16 <= n <= 26, or n = 255",
+      "range": "Source manual: 0 <= n <= 5, 16 <= n <= 26, or n = 255. Other printers list more pages; the self-test page usually prints the list",
       "logic_mapping": {
         "0": "PC437 [U.S.A., Standard Europe]",
         "1": "Katakana",
@@ -305,9 +307,11 @@ Commands that control character appearance, fonts, size, and code pages.
         "3": "PC860 [Portuguese]",
         "4": "PC863 [Canadian-French]",
         "5": "PC865 [Nordic]",
+        "16": "WPC1252 (not named in the source manual; proven on the POS-80)",
         "17": "PC866 [Cyrillic #2]",
+        "19": "PC858 with the euro sign at D5 (not named in the source manual; proven on the POS-80)",
         "255": "Space page",
-        "16_and_18_to_26": "The range is allowed by the PDF, but the extracted command table does not enumerate the numeric-to-page mapping for these values. The PDF separately lists factory-default code pages CP737, CP852, CP857, CP862, CP864, CP866, CP1252, CP1253, and ISO8859 by language."
+        "18_and_20_to_26": "The range is allowed by the PDF, but the extracted command table does not enumerate the numeric-to-page mapping for these values. The PDF separately lists factory-default code pages CP737, CP852, CP857, CP862, CP864, CP866, CP1252, CP1253, and ISO8859 by language."
       }
     }
   ],

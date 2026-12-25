@@ -2,6 +2,8 @@
 
 Commands that control the print buffer lifecycle, mode switches, and cutting.
 
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. Paper-tested results in `SKILL.md` win over this file.
+
 ---
 
 ### HT
@@ -16,7 +18,7 @@ Commands that control the print buffer lifecycle, mode switches, and cutting.
     "decimal": [9]
   },
   "parameters": [],
-  "context_rules": "Universal. Effective only after tab positions have been defined with ESC D. If the next tab stop exceeds the printing area, the printer moves to [printing area width + 1]; if HT is received at [printing area width + 1], the printer flushes the current line and starts tab processing from the next line. The default paper-roll tab grid is every 8 characters in Font A.",
+  "context_rules": "Universal. Default tab stops are every 8 characters in Font A until ESC D changes them. If the next tab stop exceeds the printing area, the printer moves to [printing area width + 1]; if HT is received at [printing area width + 1], the printer flushes the current line and starts tab processing from the next line.",
   "agent_instructions": "Use this to move to the next configured horizontal tab stop instead of padding with spaces. Configure the tab map first with ESC D when you need deterministic columns."
 }
 ```
@@ -156,7 +158,7 @@ Commands that control the print buffer lifecycle, mode switches, and cutting.
     "decimal": [27, 83]
   },
   "parameters": [],
-  "context_rules": "Page-mode only. Clears page-mode buffered data and the developed printable area, then returns the printer to standard mode. ESC W and ESC T are standard-mode setup commands only; GS $ and GS \\ are ignored in standard mode. Standard mode is also selected by power-on, reset, or ESC @.",
+  "context_rules": "Page-mode only. Clears page-mode buffered data and the developed printable area, then returns the printer to standard mode. ESC W and ESC T are page-mode commands that only store their setting when sent in standard mode; GS $ and GS \\ are ignored in standard mode. Standard mode is also selected by power-on, reset, or ESC @.",
   "agent_instructions": "Use this to abandon page mode explicitly when you do not want to print the current page-mode buffer with FF."
 }
 ```
@@ -194,20 +196,22 @@ Commands that control the print buffer lifecycle, mode switches, and cutting.
   "parameters": [
     {
       "variable": "m",
-      "range": "Form 1: m = 1 or 49; Form 2: m = 66",
+      "range": "Source manual: form 1, m = 1 or 49; form 2, m = 66. Many printers also accept m = 0 or 48 and m = 65",
       "logic_mapping": {
         "1_or_49": "Partial cut with one point center uncut",
-        "66": "Feed to cutting position plus [n x vertical motion unit], then partial cut with one point center uncut"
+        "66": "Feed to cutting position plus [n x vertical motion unit], then partial cut with one point center uncut",
+        "0_or_48": "Not in the source manual. Full cut on printers that support one, partial on the rest",
+        "65": "Not in the source manual. As 66, with a full cut on printers that support one"
       }
     },
     {
       "variable": "n",
-      "range": "0 <= n <= 255 when m = 66",
+      "range": "0 <= n <= 255 when m = 65 or 66",
       "logic_mapping": "Extra feed distance before cutting. If n = 0, feed only to the cutting position."
     }
   ],
-  "context_rules": "Hardware-specific: requires an auto cutter. Effective only at the beginning of a line. The PDF notes that only partial cut is available; there is no full cut via GS V on this device. Feed distance uses the vertical motion unit from GS P.",
-  "agent_instructions": "Use this when you need buffered cut control with optional pre-cut feed. Do not assume full-cut support from GS V on this printer family."
+  "context_rules": "Hardware-specific: requires an auto cutter. Effective only at the beginning of a line. The source manual's printer has only a partial cut through GS V; other printers offer a full cut with m = 0, 48 or 65. Feed distance uses the vertical motion unit from GS P.",
+  "agent_instructions": "Preferred cut command. Use m = 66 for feed plus partial cut. For a full cut, take the value from the target printer's manual."
 }
 ```
 
@@ -254,15 +258,15 @@ Commands that control the print buffer lifecycle, mode switches, and cutting.
 ```json
 {
   "command_name": "ESC i",
-  "function_title": "Execute paper full cut",
+  "function_title": "Cut paper (full or partial depends on the printer)",
   "byte_sequence": {
     "ascii": "ESC i",
     "hex": ["1B", "69"],
     "decimal": [27, 105]
   },
   "parameters": [],
-  "context_rules": "Hardware-specific: works only when the auto cutter is installed. The PDF provides no additional mode or feed parameters for this command.",
-  "agent_instructions": "Use this only when the target printer has an auto cutter and you need an immediate full-cut command rather than the GS V partial-cut workflow."
+  "context_rules": "Hardware-specific: works only when the auto cutter is installed, and takes no parameters. The source manual calls it a full cut; the POS-80 manual calls it a half cut, and on paper it is partial.",
+  "agent_instructions": "Prefer GS V. Use ESC i when the target printer's own manual documents it, and take the cut type from that manual."
 }
 ```
 
@@ -272,7 +276,7 @@ Commands that control the print buffer lifecycle, mode switches, and cutting.
 ```json
 {
   "command_name": "ESC m",
-  "function_title": "Execute paper partial cut",
+  "function_title": "Cut paper partially",
   "byte_sequence": {
     "ascii": "ESC m",
     "hex": ["1B", "6D"],
@@ -280,9 +284,7 @@ Commands that control the print buffer lifecycle, mode switches, and cutting.
   },
   "parameters": [],
   "context_rules": "Hardware-specific: works only when the auto cutter is installed. The PDF provides no additional mode or feed parameters for this command.",
-  "agent_instructions": "Use this only when the target printer has an auto cutter and you need the simple immediate partial-cut command."
+  "agent_instructions": "Prefer GS V. Use ESC m when the target printer's own manual documents it."
 }
 ```
-
-## 3. 2D Symbol Commands
 

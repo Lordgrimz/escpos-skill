@@ -2,6 +2,8 @@
 
 Commands for printing inline bit images, downloaded RAM images, raster images, and NV (non-volatile) stored images.
 
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. Paper-tested results in `SKILL.md` win over this file.
+
 ---
 
 ## Inline / One-shot Images
@@ -39,7 +41,7 @@ Commands for printing inline bit images, downloaded RAM images, raster images, a
       "logic_mapping": "Bit-image payload bytes. Set bit = 1 to print a dot, 0 to leave blank. If more data is sent than fits the requested width, excess data is ignored."
     }
   ],
-  "context_rules": "Universal bit-image command. If m is invalid, nL and following data are treated as normal data. After printing, the printer returns to normal data processing. This command is not affected by emphasized, double-strike, underline, character size, or white/black reverse modes; upside-down mode still applies. If GS L and GS W define too narrow a print area, the printer extends the area to the right first and then reduces the left margin if needed.",
+  "context_rules": "Universal bit-image command. Densities above are for 180 dpi printers; a 203 dpi printer prints 203 and 101.5 dpi. If m is invalid, nL and following data are treated as normal data. After printing, the printer returns to normal data processing. This command is not affected by emphasized, double-strike, underline, character size, or white/black reverse modes; upside-down mode still applies. If GS L and GS W define too narrow a print area, the printer extends the area to the right first and then reduces the left margin if needed.",
   "agent_instructions": "Use this for classic ESC/POS column-format bit images. Compute the width bytes, choose the density mode explicitly, and send exactly the payload length that mode requires."
 }
 ```
@@ -150,7 +152,7 @@ Commands for printing inline bit images, downloaded RAM images, raster images, a
       "logic_mapping": "Raster payload bytes. Bit 1 prints a dot; bit 0 leaves it blank."
     }
   ],
-  "context_rules": "Raster-image command. Effective in standard mode only when the print buffer is empty. The PDF states it is unaffected by all text print modes. If the print area is narrower than the image's minimum required width, the printer widens only the current line. Data outside the print area is discarded dot by dot. ESC a justification still applies.",
+  "context_rules": "Raster-image command. Densities above are for 180 dpi printers; a 203 dpi printer prints 203 and 101.5 dpi. Effective in standard mode only when the print buffer is empty; not available in page mode. The PDF states it is unaffected by all text print modes. If the print area is narrower than the image's minimum required width, the printer widens only the current line. Data outside the print area is discarded dot by dot. ESC a justification still applies.",
   "agent_instructions": "Use this for raster graphics when the host can generate row-major image data directly. Send it only when no ordinary text is buffered ahead of it."
 }
 ```
