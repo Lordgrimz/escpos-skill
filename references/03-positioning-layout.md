@@ -2,7 +2,7 @@
 
 Commands that control print position, area, margins, justification, and line spacing.
 
-> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. For the 80-V-LL / VOZY G80 only, section 2 of `SKILL.md` wins over this file.
+> Copied from one manual for one 180 dpi printer (`Commande ESCPOS.pdf`). The bytes are standard; check cut types, distance units, densities and code pages against the target printer. A file in `printers/` for that model wins over this one.
 
 ---
 

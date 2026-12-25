@@ -3,8 +3,8 @@ name: escpos-skill
 description: >
   ESC/POS thermal and POS receipt printers: build, debug or explain the bytes a printer receives,
   or configure a library that sends them. Use for receipts, barcodes, QR codes, photos and logos,
-  paper cuts, cash drawers, code pages and printer status. Holds paper-tested results for one
-  POS-80 printer (80-V-LL / VOZY G80, USB 0416:5011).
+  paper cuts, cash drawers, code pages and printer status.
+  Includes what one POS-80 printer (80-V-LL / VOZY G80, USB 0416:5011) really does on paper.
 ---
 
 # ESC/POS
@@ -15,31 +15,28 @@ Printers that claim ESC/POS differ from each other and from their own manuals. R
 
 Ask for the model, or read the self-test page (on most printers: hold FEED while switching on).
 
-- **The tested printer**: the self-test shows `80-V-LL`, firmware `80.E-Z09-AA`, or the Bluetooth name is `VOZY G80`. Section 2 applies as fact.
-- **Some other or unconfirmed "POS-80"**, even with USB ID `0416:5011`: many printers share that name and ID, and some behave differently (another one documents a full cut). Use section 2 as a likely guess, say so, and ask for the self-test page.
-- **Any other printer**: its own manual decides. Section 2 does not apply.
+- **Listed in `printers/`**: read that file before writing any bytes. For that exact model it wins over the manual, because its results were seen on paper.
+  - `printers/80-v-ll.md`: the self-test shows `80-V-LL`, or the Bluetooth name is `VOZY G80`. For an unconfirmed "POS-80" or USB ID `0416:5011`, read it as a guess only and say so: many printers share that name and ID, and another one documents a full cut. Its own manual wins over the guess. Ask for the self-test page.
+- **Any other printer**: its own manual decides.
 - **No model and no manual**: keep to `ESC @`, `ESC a`, `ESC E`, `GS !`, LF, `ESC d`, `GS k` and `GS v 0`, which all seven vendor manuals we compared document. Tell the user what depends on the model: paper width, cutter and cut type, distance units, barcode widths, code pages, QR, PDF417 and page mode.
 
-## 2. The tested printer (80-V-LL / VOZY G80)
+## 2. Where manuals and printers disagree
 
-One unit, checked on paper. 576 dots per line, 48 columns in Font A, 203 dpi (8 dots per mm).
+A printer can accept a command and still not do what its manual says. Check these on paper for any new model:
 
-| To do this | Send | What the paper showed |
-|---|---|---|
-| Cut | `1D 56 42 03` (feeds to the cutter, then cuts) | Always a partial cut: `ESC i`, `ESC m` and `GS V` with 0, 1, 65 and 66 all leave one point joined. No command gave a full cut |
-| Set the space between text lines | `ESC J n` in place of the LF; it prints the line and feeds n × 0.125 mm (`1B 4A 28` = 5 mm) | `ESC 3 n` has no effect on text. LF after normal-height text feeds 3.75 mm (30 units), and more after taller text |
-| QR code | `GS ( k`, or `1B 5A 00 n k dL dH data` (`ESC Z`: k = dots per module) | `GS ( k` scans at 5 dots per module, `ESC Z` at 6. `ESC Z` takes n as a number: 0 = L, 1 = M, 2 = Q, 3 = H. The letter `M` does not scan |
-| PDF417 | A QR code instead | PDF417 prints and scans, but reads back as question marks |
-| Photo | One `GS v 0` for the whole image, 72 bytes wide, already dithered to 1 bit; then `1B 4A 1E`, `1D 56 42 03` | No clear lines over USB. Several `GS v 0` bands add lines over Bluetooth |
-| Photo over Bluetooth | The same, over USB, when lines matter | A white line every 96 rows. Data arrives at about 18 KB/s (Bluetooth Low Energy from one laptop; phones not measured), and printing needs 75 KB/s or more. Sending faster, `GS 8 L` + `GS ( L`, double width (`GS v 0` with m = 1) and `GS s 0` do not remove the lines. Over USB, `GS s` 0, 1 and 3 did not slow printing |
-| Tones in a photo | In areas that need detail, at most about 60% ink with a clustered-dot halftone, 45% with Floyd-Steinberg | They stop getting darker at about 70% and 50%. Solid black prints blotchy and lighter than 60% |
-| Place things side by side | Tabs (`ESC D`) and `ESC a`, or draw the block as one image | `ESC W` prints garbage, and images ignore page mode |
-| Accents and `€` | `ESC t` 0 = PC437, 2 = PC850, 16 = WPC1252, 19 = PC858 (`€` = `D5`) | Correct. Chinese mode is off at power-on. None of these four has `₱`: print `PHP` or an image |
-| Check it is ready | `DLE EOT` 1 to 4 (`10 04 n`) | Answers over USB, in hex `16 12 12 12` when ready. Test the bits: online is bit 3 of reply 1 at 0, paper present is bits 5 and 6 of reply 4 at 0. Bit 2 of reply 1 follows the cash drawer |
+- **Cut**: a "full cut" command can leave the paper joined. For a partial cut on most models, `GS V 1` (`1D 56 01`) cuts where the paper is, so feed first, and `GS V 66 n` (`1D 56 42 n`) feeds to the cutter by itself, so a feed before it only adds blank paper.
+- **Line spacing**: `ESC 3 n` can be ignored. `ESC J n` in place of the LF is the alternative. The unit differs by printer.
+- **2D codes**: PDF417 can print and still scan as the wrong text. Scan one before relying on it, or use a QR code.
+- **Page mode** (`ESC L`, `ESC W`): can be accepted and have no effect, or print garbage.
+- **Status**: test the bits of a `DLE EOT` reply, not the whole byte. The cash drawer changes one of them.
 
-Not tested: `ESC $`, cash drawer, stored logos (`FS q` / `FS p`), buzzer.
+**White lines across a photo** often mean the paper stopped to wait for data. Gaps between `ESC *` strips or between bands look the same. To keep moving, the print head needs
 
-Most vendor commands starting `1F 1B` or `1B 4E` write permanent settings, and `1F 1B 16 0B` can start a firmware upgrade. Change settings with the vendor's Setup Tool. `1F 11 04` is safe to send: it prints the self-test page.
+`KB/s = print speed (mm/s) x dots per mm x bytes per row / 1000`
+
+A 576-dot photo (72 bytes per row) at 95 mm/s and 8 dots per mm needs about 55 KB/s. Bluetooth Low Energy delivered about 18 on the one printer we measured. When the connection is slower, send less data: `GS v 0` with m = 1 doubles dots sideways (half the data), m = 3 doubles them both ways (a quarter; halve the dots per mm in the formula, because each row prints twice). Sending faster from the host does not help when the limit is inside the printer. Splitting the photo into several `GS v 0` bands added lines on the one printer we tested, so split only when the photo is taller than the printer allows.
+
+**Dark photos**: thermal dots spread, so shadows merge well before 100% ink. Brighten the photo before dithering, and print a strip of known ink steps to find where the printer stops getting darker.
 
 ## 3. Build the bytes
 
