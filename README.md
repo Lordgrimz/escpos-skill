@@ -54,7 +54,7 @@ escpos-skill/
 
 The files in `references/` copy one manual (`Commande ESCPOS.pdf`) for one 180 dpi printer. Command bytes are standard; cut types, distance units, image densities and code-page numbers differ between printers.
 
-The POS-80 section in `SKILL.md` was tested on one printer (model 80-V-LL, firmware 80.E-Z09-AA) on 26 December 2026: codes were decoded from photos of the paper, and line spacing was measured against a printed ruler. Exceptions: the notes on white lines in large images and on `ESC W` come from earlier tests on the same printer. The cash drawer, stored logos and buzzer are untested.
+The POS-80 section in `SKILL.md` was tested on one printer (model 80-V-LL, firmware 80.E-Z09-AA) on 26 December 2026: codes were decoded from photos of the paper, and line spacing was measured against a printed ruler. Exception: the note on `ESC W` comes from earlier tests on the same printer. Bluetooth prints were sent from a laptop, not a phone. The cash drawer, stored logos and buzzer are untested.
 
 ## License
 
